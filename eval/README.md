@@ -12,7 +12,7 @@ Measuring the basic quality of videos.
 | **Motion Amplitude** | Motion dynamics degree | Farneback |
 | **Motion Smoothness** | Temporal motion smoothness | AMT |
 | **Semantic** | Overall semantic consistency | ViCLIP |
-| **Naturalness** | Overall semantic consistency | GPT-5.2-2025-12-11 |
+| **Naturalness** | Overall semantic consistency | VLM (default: GPT-5.2-2025-12-11, also supports MiniMax, etc.) |
 
 ### Drifting Metrics
 Measuring start-end quality contrast to detect temporal drifting:
@@ -83,6 +83,26 @@ Once ready, the weights will be organized in this format:
 ├── ...
 └── 📄 {id}_{target-duration}_{true-duration}.mp4
 ```
+
+### Configure VLM Provider
+
+The naturalness metrics use a Vision Language Model (VLM) via OpenAI-compatible API. Edit `run_metrics.sh` or `run_metrics_ddp.sh` to configure the provider:
+
+**OpenAI (default):**
+```bash
+API_KEY="your-openai-api-key"
+MODEL_NAME="gpt-5.2-2025-12-11"
+```
+
+**[MiniMax](https://www.minimaxi.com):**
+```bash
+API_KEY="your-minimax-api-key"
+BASE_URL="https://api.minimax.io/v1"
+MODEL_NAME="MiniMax-M2.5"
+TEMPERATURE=0.01
+```
+
+Any OpenAI-compatible VLM provider can be used by setting `BASE_URL` and `MODEL_NAME` accordingly.
 
 ### Run Metrics:
 

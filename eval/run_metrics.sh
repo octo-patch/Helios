@@ -7,6 +7,14 @@ SCORE_TYPE="rating"  # ["raw", "normalized", "rating"]
 NUM_WORKERS=32
 API_KEY=""
 BASE_URL=""
+MODEL_NAME="gpt-5.2-2025-12-11"
+TEMPERATURE=0.0
+
+# To use MiniMax as the VLM provider, uncomment the following:
+# API_KEY="your-minimax-api-key"
+# BASE_URL="https://api.minimax.io/v1"
+# MODEL_NAME="MiniMax-M2.5"
+# TEMPERATURE=0.01
 
 GPU_ID=0
 
@@ -57,6 +65,8 @@ for MODEL_DIR in "$PLAYGROUND_DIR"/*/ ; do
         --output_path $OUTPUT_DIR \
         --api_key $API_KEY \
         --base_url $BASE_URL \
+        --model_name $MODEL_NAME \
+        --temperature $TEMPERATURE \
         --num_workers $NUM_WORKERS &
 
     # Drifting Aesthetic
@@ -88,6 +98,8 @@ for MODEL_DIR in "$PLAYGROUND_DIR"/*/ ; do
         --output_path $OUTPUT_DIR \
         --api_key $API_KEY \
         --base_url $BASE_URL \
+        --model_name $MODEL_NAME \
+        --temperature $TEMPERATURE \
         --num_workers $NUM_WORKERS &
 
     wait

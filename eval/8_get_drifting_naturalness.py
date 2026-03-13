@@ -127,12 +127,12 @@ def call_gpt(image_frames_base64, model_name, api_key, base_url, num_frames=8, t
     return score
 
 
-def evaluate_portion_naturalness(video_path, api_key, model_name, base_url, num_frames=8, portion="start"):
+def evaluate_portion_naturalness(video_path, api_key, model_name, base_url, num_frames=8, portion="start", temperature=0.0):
     """Evaluate naturalness for start or end portion of video"""
     try:
         frames = extract_frames_from_portion(video_path, num_frames, portion)
         frames_base64 = [image_to_base64(f) for f in frames]
-        score_str = call_gpt(frames_base64, model_name, api_key, base_url, num_frames)
+        score_str = call_gpt(frames_base64, model_name, api_key, base_url, num_frames, temperature=temperature)
 
         # Parse score
         score = float(score_str)
@@ -146,19 +146,19 @@ def evaluate_portion_naturalness(video_path, api_key, model_name, base_url, num_
         raise
 
 
-def evaluate_drifting_naturalness(video_path, api_key, model_name, base_url, num_frames=8):
+def evaluate_drifting_naturalness(video_path, api_key, model_name, base_url, num_frames=8, temperature=0.0):
     """
     Evaluate drifting naturalness for a single video
     Returns: (drift_score, start_score, end_score, start_raw, end_raw)
     """
     # Evaluate start portion
     start_score, start_raw = evaluate_portion_naturalness(
-        video_path, api_key, model_name, base_url, num_frames, portion="start"
+        video_path, api_key, model_name, base_url, num_frames, portion="start", temperature=temperature
     )
 
     # Evaluate end portion
     end_score, end_raw = evaluate_portion_naturalness(
-        video_path, api_key, model_name, base_url, num_frames, portion="end"
+        video_path, api_key, model_name, base_url, num_frames, portion="end", temperature=temperature
     )
 
     # Calculate drift as absolute difference
@@ -169,10 +169,10 @@ def evaluate_drifting_naturalness(video_path, api_key, model_name, base_url, num
 
 def process_video_worker(args_tuple):
     """Worker function for parallel processing"""
-    video_path, video_id, video_name, api_key, model_name, base_url, num_frames = args_tuple
+    video_path, video_id, video_name, api_key, model_name, base_url, num_frames, temperature = args_tuple
     try:
         drift_score, start_score, end_score, start_raw, end_raw = evaluate_drifting_naturalness(
-            video_path, api_key, model_name, base_url, num_frames
+            video_path, api_key, model_name, base_url, num_frames, temperature=temperature
         )
         return {
             "id": video_id,
@@ -254,6 +254,7 @@ def main(args):
                     args.model_name,
                     args.base_url,
                     args.num_frames,
+                    args.temperature,
                 )
             )
 
@@ -333,6 +334,8 @@ if __name__ == "__main__":
     # Evaluation arguments
     parser.add_argument("--num_frames", type=int, default=16)
     parser.add_argument("--num_workers", type=int, default=64)
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="Sampling temperature. Some providers (e.g. MiniMax) require temperature > 0.")
 
     args = parser.parse_args()
 

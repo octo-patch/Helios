@@ -25,6 +25,7 @@ scikit-image
 ffmpeg-python
 video-reader-rs
 openai-clip
+openai>=1.0.0
 pyiqa
 timm>=0.9
 omegaconf

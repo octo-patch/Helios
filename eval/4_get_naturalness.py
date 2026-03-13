@@ -104,12 +104,12 @@ def call_gpt(image_frames_base64, model_name, api_key, base_url, num_frames=16, 
     return score
 
 
-def evaluate_naturalness(video_path, api_key, model_name, base_url, num_frames=16):
+def evaluate_naturalness(video_path, api_key, model_name, base_url, num_frames=16, temperature=0.0):
     """Evaluate naturalness for a single video"""
     try:
         frames = extract_frames(video_path, num_frames)
         frames_base64 = [image_to_base64(f) for f in frames]
-        score_str = call_gpt(frames_base64, model_name, api_key, base_url, num_frames)
+        score_str = call_gpt(frames_base64, model_name, api_key, base_url, num_frames, temperature=temperature)
 
         # Parse score (try to extract number from response)
         score = float(score_str)
@@ -125,9 +125,9 @@ def evaluate_naturalness(video_path, api_key, model_name, base_url, num_frames=1
 
 def process_video_worker(args_tuple):
     """Worker function for parallel processing"""
-    video_path, video_id, video_name, api_key, model_name, base_url, num_frames = args_tuple
+    video_path, video_id, video_name, api_key, model_name, base_url, num_frames, temperature = args_tuple
     try:
-        score, raw_score = evaluate_naturalness(video_path, api_key, model_name, base_url, num_frames)
+        score, raw_score = evaluate_naturalness(video_path, api_key, model_name, base_url, num_frames, temperature=temperature)
         return {
             "id": video_id,
             "video_name": video_name,
@@ -203,6 +203,7 @@ def main(args):
                     args.model_name,
                     args.base_url,
                     args.num_frames,
+                    args.temperature,
                 )
             )
 
@@ -281,6 +282,8 @@ if __name__ == "__main__":
     # Evaluation arguments
     parser.add_argument("--num_frames", type=int, default=16)
     parser.add_argument("--num_workers", type=int, default=64)
+    parser.add_argument("--temperature", type=float, default=0.0,
+                        help="Sampling temperature. Some providers (e.g. MiniMax) require temperature > 0.")
 
     args = parser.parse_args()
 
